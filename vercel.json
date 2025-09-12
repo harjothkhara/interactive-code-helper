@@ -1,20 +1,6 @@
 {
   "version": 2,
   "name": "interactive-code-helper",
-  "builds": [
-    {
-      "src": "api/demo.py",
-      "use": "@vercel/python"
-    },
-    {
-      "src": "api/health.py",
-      "use": "@vercel/python"
-    },
-    {
-      "src": "static/**",
-      "use": "@vercel/static"
-    }
-  ],
   "routes": [
     {
       "src": "/static/(.*)",
@@ -33,14 +19,13 @@
       "dest": "/api/demo.py"
     }
   ],
-  "env": {
-    "PYTHON_VERSION": "3.12"
-  },
   "functions": {
     "api/demo.py": {
+      "runtime": "python3.9",
       "maxDuration": 10
     },
     "api/health.py": {
+      "runtime": "python3.9",
       "maxDuration": 5
     }
   }
