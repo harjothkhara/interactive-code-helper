@@ -1,6 +1,6 @@
 """
-Vercel serverless function for code analysis.
-Since we can't run the Metal backend on Vercel, this serves demo responses.
+Vercel serverless function for demo functionality.
+Since we can't run Ollama on Vercel, this serves demo responses and the main page.
 """
 
 from http.server import BaseHTTPRequestHandler
@@ -8,15 +8,26 @@ import json
 import urllib.parse
 
 class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        """Serve the main demo page"""
+        html_content = self.get_demo_page()
+
+        self.send_response(200)
+        self.send_header('Content-type', 'text/html')
+        self.end_headers()
+        self.wfile.write(html_content.encode())
+        return
+
     def do_POST(self):
+        """Handle demo analysis requests"""
         try:
             # Parse the request body
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)
-            
+
             # Parse form data
             form_data = urllib.parse.parse_qs(post_data.decode('utf-8'))
-            
+
             language = form_data.get('language', ['python'])[0]
             analysis_type = form_data.get('analysis_type', ['explanation'])[0]
             code = form_data.get('code', [''])[0]
@@ -46,7 +57,7 @@ class handler(BaseHTTPRequestHandler):
 
     def generate_demo_response(self, language, analysis_type, code, user_level, specific_question):
         """Generate a demo response based on the analysis type."""
-        
+
         if analysis_type == "explanation":
             return {
                 "title": "Code Explanation",
@@ -69,7 +80,7 @@ This {language} code demonstrates fundamental programming concepts. Here's how i
 *Note: This is a demo response. For full AI-powered analysis, run the application locally with gpt-oss-20b.*
                 """
             }
-        
+
         elif analysis_type == "improvement":
             return {
                 "title": "Code Improvement Suggestions",
@@ -99,7 +110,7 @@ This {language} code demonstrates fundamental programming concepts. Here's how i
 *Note: This is a demo response. For personalized AI-powered suggestions, run the application locally with gpt-oss-20b.*
                 """
             }
-        
+
         elif analysis_type == "bug_detection":
             return {
                 "title": "Bug Detection Analysis",
@@ -134,7 +145,7 @@ This {language} code demonstrates fundamental programming concepts. Here's how i
 *Note: This is a demo response. For detailed AI-powered bug detection, run the application locally with gpt-oss-20b.*
                 """
             }
-        
+
         elif analysis_type == "learning":
             return {
                 "title": "Interactive Learning Session",
@@ -171,7 +182,7 @@ This {language} code demonstrates fundamental programming concepts. Here's how i
 *Note: This is a demo response. For interactive AI-powered learning, run the application locally with gpt-oss-20b.*
                 """
             }
-        
+
         else:
             return {
                 "title": "Analysis Complete",
@@ -287,20 +298,200 @@ This {language} code demonstrates fundamental programming concepts. Here's how i
         text = text.replace('**', '<strong>', 1).replace('**', '</strong>', 1)
         while '**' in text:
             text = text.replace('**', '<strong>', 1).replace('**', '</strong>', 1)
-        
+
         # Replace *italic* with <em>
         text = text.replace('*', '<em>', 1).replace('*', '</em>', 1)
         while '*' in text and text.count('*') >= 2:
             text = text.replace('*', '<em>', 1).replace('*', '</em>', 1)
-        
+
         # Convert line breaks to <br>
         text = text.replace('\n\n', '</p><p>').replace('\n', '<br>')
-        
+
         # Wrap in paragraphs
         if not text.startswith('<p>'):
             text = '<p>' + text + '</p>'
-        
+
         return text
+
+    def get_demo_page(self):
+        """Get the main demo page HTML."""
+        return """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Code Helper - Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f5f5f5; }
+        .hero-section {
+            background: linear-gradient(135deg, #007bff, #17a2b8);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .demo-notice { background: linear-gradient(45deg, #ffc107, #fd7e14); color: white; }
+        .setup-card { background: linear-gradient(45deg, #28a745, #20c997); color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-code"></i>
+                Interactive Code Helper
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/health">
+                    <i class="fas fa-heartbeat"></i>
+                    Health
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="hero-section text-center">
+                    <h1 class="display-4">Interactive Code Helper</h1>
+                    <p class="lead">
+                        Learn programming with AI-powered code analysis, explanations, and improvements.
+                        Powered by <strong>TinyLlama</strong> via <strong>Ollama</strong> running locally on your machine.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning demo-notice" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Demo Mode:</strong> This is a demo version running on Vercel. For full AI-powered analysis with TinyLlama, please run the application locally.
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-code me-2"></i>
+                            Try Demo Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="/api/analyze">
+                            <div class="mb-3">
+                                <label for="language" class="form-label">Programming Language</label>
+                                <select class="form-select" id="language" name="language">
+                                    <option value="python">Python</option>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="csharp">C#</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="analysis_type" class="form-label">Analysis Type</label>
+                                <select class="form-select" id="analysis_type" name="analysis_type">
+                                    <option value="explanation">Explanation</option>
+                                    <option value="improvement">Improvement</option>
+                                    <option value="bug_detection">Bug Detection</option>
+                                    <option value="learning">Learning</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="user_level" class="form-label">Your Programming Level</label>
+                                <select class="form-select" id="user_level" name="user_level">
+                                    <option value="beginner">Beginner</option>
+                                    <option value="intermediate">Intermediate</option>
+                                    <option value="advanced">Advanced</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="code" class="form-label">Your Code</label>
+                                <textarea class="form-control" id="code" name="code" rows="8"
+                                    placeholder="Paste your code here for demo analysis...">def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n-1) + fibonacci(n-2)
+
+# Test the function
+for i in range(10):
+    print(f'F({i}) = {fibonacci(i)}')</textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-search me-2"></i>
+                                Analyze Code (Demo)
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card setup-card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-download me-2"></i>
+                            Run Locally for Full Features
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <h6><i class="fas fa-rocket me-2"></i>Quick Setup:</h6>
+                        <div class="mb-3">
+                            <code class="d-block bg-dark text-light p-2 rounded">
+                                # Install Ollama<br>
+                                curl -fsSL https://ollama.ai/install.sh | sh<br><br>
+                                # Download TinyLlama<br>
+                                ollama pull tinyllama<br><br>
+                                # Clone and run<br>
+                                git clone &lt;repo-url&gt;<br>
+                                cd interactive-code-helper<br>
+                                python ollama_app.py
+                            </code>
+                        </div>
+
+                        <h6><i class="fas fa-star me-2"></i>Full Features:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success me-2"></i>Real AI analysis with TinyLlama</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Multiple model options</li>
+                            <li><i class="fas fa-check text-success me-2"></i>100% private & local</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Fast responses</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Works on 8GB RAM</li>
+                        </ul>
+
+                        <a href="https://github.com/harjothkhara/interactive-code-helper"
+                           class="btn btn-light btn-lg w-100" target="_blank">
+                            <i class="fab fa-github me-2"></i>
+                            View on GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-light mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-0">
+                Powered by <strong>TinyLlama</strong> via <strong>Ollama</strong>
+                <br>
+                <small class="text-muted">An AI-powered code learning assistant</small>
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+        """
 
     def create_error_response(self, error_message):
         """Create error response HTML."""

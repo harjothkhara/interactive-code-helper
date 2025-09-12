@@ -3,7 +3,11 @@
   "name": "interactive-code-helper",
   "builds": [
     {
-      "src": "api/analyze.py",
+      "src": "api/demo.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "api/health.py",
       "use": "@vercel/python"
     },
     {
@@ -18,7 +22,7 @@
     },
     {
       "src": "/api/analyze",
-      "dest": "/api/analyze.py"
+      "dest": "/api/demo.py"
     },
     {
       "src": "/health",
@@ -26,15 +30,18 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/index.py"
+      "dest": "/api/demo.py"
     }
   ],
   "env": {
     "PYTHON_VERSION": "3.12"
   },
   "functions": {
-    "api/analyze.py": {
-      "maxDuration": 30
+    "api/demo.py": {
+      "maxDuration": 10
+    },
+    "api/health.py": {
+      "maxDuration": 5
     }
   }
 }

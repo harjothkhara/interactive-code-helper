@@ -12,11 +12,19 @@ class handler(BaseHTTPRequestHandler):
             "message": "Demo version running on Vercel",
             "analyzer_ready": False,
             "model_loaded": False,
-            "note": "Full functionality requires local deployment with gpt-oss-20b"
+            "mode": "demo",
+            "note": "Full functionality requires local deployment with Ollama and TinyLlama",
+            "setup_instructions": {
+                "install_ollama": "curl -fsSL https://ollama.ai/install.sh | sh",
+                "pull_model": "ollama pull tinyllama",
+                "run_locally": "python ollama_app.py",
+                "local_url": "http://127.0.0.1:8001"
+            }
         }
 
         self.send_response(200)
         self.send_header('Content-type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
         self.end_headers()
-        self.wfile.write(json.dumps(response).encode())
+        self.wfile.write(json.dumps(response, indent=2).encode())
         return

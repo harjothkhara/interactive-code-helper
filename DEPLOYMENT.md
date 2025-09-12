@@ -4,67 +4,76 @@ This guide covers both local deployment and Vercel deployment options for the In
 
 ## Local Deployment (Recommended)
 
-The Interactive Code Helper is designed to run locally with the gpt-oss-20b model using the Metal backend on Apple Silicon.
+The Interactive Code Helper is now powered by **TinyLlama** via **Ollama** for fast, local AI inference.
 
 ### Prerequisites
 
-- **Hardware**: MacBook Pro/Air with Apple Silicon (M1/M2/M3)
-- **Memory**: 16GB+ RAM recommended (8GB minimum)
-- **Storage**: ~15GB free disk space
-- **OS**: macOS 12.0+ (Monterey or later)
-- **Software**: Python 3.12+, Xcode CLI tools
+- **Hardware**: Any modern computer (Intel or Apple Silicon)
+- **Memory**: 8GB+ RAM (16GB recommended for larger models)
+- **Storage**: ~2-4GB for models
+- **OS**: macOS, Linux, or Windows
+- **Software**: Python 3.8+, Ollama
 
 ### Quick Setup
 
-1. **Clone and navigate to the project**:
+1. **Install Ollama**:
 
    ```bash
-   git clone https://github.com/openai/gpt-oss.git
-   cd gpt-oss
-   git checkout interactive-code-helper
-   cd code_helper
+   # macOS (Homebrew)
+   brew install ollama
+   brew services start ollama
+
+   # macOS/Linux (Direct)
+   curl -fsSL https://ollama.ai/install.sh | sh
+
+   # Windows: Download from https://ollama.ai/download
    ```
 
-2. **Run the automated setup**:
+2. **Download TinyLlama**:
 
    ```bash
-   ./setup.sh
+   ollama pull tinyllama
    ```
 
-3. **Download the model** (if not done automatically):
+3. **Clone and setup the project**:
 
    ```bash
-   pip install huggingface-hub
-   hf download openai/gpt-oss-20b --include "metal/*" --local-dir ../gpt-oss-20b/metal/
+   git clone https://github.com/harjothkhara/interactive-code-helper.git
+   cd interactive-code-helper
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   pip install -r requirements.txt
    ```
 
 4. **Start the application**:
 
    ```bash
-   ./run.sh
+   python ollama_app.py
    ```
 
-5. **Open your browser** to `http://localhost:8000`
+5. **Open your browser** to `http://127.0.0.1:8001`
 
-### Manual Setup
+### Alternative Models
 
-If the automated setup doesn't work, follow these manual steps:
+You can use different models based on your hardware:
 
-1. **Install dependencies**:
+```bash
+# Lightweight options (good for 8GB RAM)
+ollama pull tinyllama          # 637MB - Very fast
+ollama pull phi3:mini          # 2.2GB - More capable
+ollama pull deepseek-coder:1b  # 1GB - Code-focused
 
-   ```bash
-   # Create virtual environment
-   python3 -m venv venv
-   source venv/bin/activate
+# More powerful options (16GB+ RAM recommended)
+ollama pull codellama:7b       # 4GB - Excellent for code
+ollama pull llama3:8b          # 4.7GB - General purpose
+ollama pull deepseek-coder:6.7b # 3.8GB - Advanced coding
+```
 
-   # Install gpt-oss with Metal backend
-   cd ..
-   GPTOSS_BUILD_METAL=1 pip install -e ".[metal]"
-   cd code_helper
+To use a different model:
 
-   # Install additional dependencies
-   pip install -r requirements.txt
-   ```
+```bash
+python ollama_app.py --model codellama:7b
+```
 
 2. **Download the model**:
 
@@ -82,35 +91,64 @@ If the automated setup doesn't work, follow these manual steps:
 The application supports several command-line options:
 
 ```bash
-python app.py --help
+python ollama_app.py --help
 ```
 
 Common options:
 
-- `--model-path`: Path to the model file (default: `../gpt-oss-20b/metal/model.bin`)
+- `--model`: Ollama model to use (default: `tinyllama`)
 - `--host`: Host to bind to (default: `127.0.0.1`)
-- `--port`: Port to bind to (default: `8000`)
-- `--reload`: Enable auto-reload for development
+- `--port`: Port to bind to (default: `8001`)
+- `--ollama-url`: Ollama server URL (default: `http://localhost:11434`)
 
-### Performance Tuning
+### Health Check
 
-For optimal performance:
+Visit `http://127.0.0.1:8001/health` to verify everything is working:
 
-1. **Close unnecessary applications** to free up RAM
-2. **Use Activity Monitor** to monitor memory usage
-3. **Ensure good ventilation** to prevent thermal throttling
-4. **Keep the application running** to avoid model reload times
+```json
+{
+  "status": "healthy",
+  "analyzer_ready": true,
+  "model_name": "tinyllama:latest",
+  "mode": "ollama"
+}
+```
+
+### Troubleshooting
+
+**Ollama not found:**
+
+```bash
+# Check if Ollama is running
+ollama list
+
+# Start Ollama service (macOS)
+brew services start ollama
+
+# Or run manually
+ollama serve
+```
+
+**Model not available:**
+
+```bash
+# List downloaded models
+ollama list
+
+# Pull the default model
+ollama pull tinyllama
+```
 
 ## Vercel Deployment (Demo Only)
 
-⚠️ **Important**: Vercel deployment provides only a demo version since the gpt-oss-20b model cannot run in serverless environments.
+⚠️ **Important**: Vercel deployment provides only a demo version since Ollama cannot run in serverless environments.
 
 ### What the Vercel deployment includes:
 
-- **Demo landing page** with setup instructions
-- **Static file serving** for CSS/JS assets
-- **Health check endpoint**
-- **Instructions for local deployment**
+- **Interactive demo interface** with sample responses
+- **Setup instructions** for local deployment
+- **Health check endpoint** with Ollama setup info
+- **GitHub repository links**
 
 ### Deploy to Vercel
 
@@ -120,10 +158,9 @@ For optimal performance:
    npm install -g vercel
    ```
 
-2. **Deploy from the code_helper directory**:
+2. **Deploy from the repository root**:
 
    ```bash
-   cd code_helper
    vercel
    ```
 
@@ -133,14 +170,23 @@ For optimal performance:
 
 The `vercel.json` file configures:
 
-- **Serverless functions** for API endpoints
+- **Serverless functions** for demo API endpoints
 - **Static file serving** for assets
 - **Routing** for different paths
-- **Environment variables** and function settings
+- **Python runtime** for demo responses
 
 ### Limitations of Vercel Deployment
 
-- **No AI analysis**: Cannot run the gpt-oss-20b model
-- **Demo only**: Shows setup instructions and features
-- **No code execution**: Python tool not available
-- **Static content**: No real-time AI interactions
+- **No real AI analysis**: Cannot run Ollama/TinyLlama
+- **Demo responses only**: Shows simulated analysis results
+- **No model inference**: All responses are pre-generated
+- **Setup instructions**: Guides users to local deployment
+
+### Demo Features
+
+The Vercel demo includes:
+
+- **Interactive interface** matching the local version
+- **Sample code analysis** with realistic responses
+- **Multiple analysis types** (explanation, improvement, bug detection, learning)
+- **Setup guide** with Ollama installation instructions
