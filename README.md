@@ -1,49 +1,178 @@
 # Interactive Code Helper
 
-An AI-powered code learning assistant built with OpenAI's gpt-oss-20b model, designed to help beginners learn programming through code explanation, improvement suggestions, and interactive guidance.
+An AI-powered code learning assistant that helps beginners learn programming through code explanation, improvement suggestions, and interactive guidance. Now powered by **TinyLlama** via **Ollama** for fast, local AI inference.
 
-## Features
+![Interactive Code Helper Screenshot](screenshot.png)
 
-- **Code Explanation**: Get detailed, line-by-line explanations of your code
-- **Improvement Suggestions**: Receive specific recommendations for better coding practices
-- **Bug Detection**: Identify potential issues and get suggested fixes
-- **Multi-language Support**: Works with Python, JavaScript, Java, C++, and more
-- **Interactive Learning**: Beginner-friendly explanations with examples
-- **Code Execution**: Test and validate code suggestions in real-time
+## ✨ Features
 
-## Hardware Requirements
+- **🔍 Code Explanation**: Get detailed, line-by-line explanations of your code
+- **💡 Improvement Suggestions**: Receive specific recommendations for better coding practices
+- **🐛 Bug Detection**: Identify potential issues and get suggested fixes
+- **🌐 Multi-language Support**: Works with Python, JavaScript, Java, C++, and more
+- **📚 Interactive Learning**: Beginner-friendly explanations with examples
+- **⚡ Fast Local AI**: Powered by TinyLlama running locally via Ollama
+- **🔒 Privacy First**: All processing happens on your machine
 
-- **Recommended**: MacBook Pro with Apple Silicon (M1/M2/M3)
-- **Memory**: At least 16GB RAM (8GB minimum, but may require closing other applications)
-- **Storage**: ~10GB for model weights and dependencies
+## 🤖 What is Ollama?
 
-## Quick Start
+[Ollama](https://ollama.ai) is a lightweight, easy-to-use tool that lets you run AI models locally on your computer. Think of it as "Docker for AI models" - it handles all the complex setup and lets you download, run, and manage different AI models with simple commands.
 
-### 1. Install Dependencies
+**Benefits:**
+
+- ✅ **Local & Private**: No data sent to external servers
+- ✅ **Easy Model Management**: Download, switch, and remove models easily
+- ✅ **Cross-Platform**: Works on Mac, Linux, and Windows
+- ✅ **Memory Efficient**: Optimized for consumer hardware
+
+## 💻 Hardware Requirements
+
+- **macOS, Linux, or Windows**
+- **Memory**: 8GB RAM minimum (16GB recommended)
+- **Storage**: ~1-4GB per AI model
+- **CPU**: Any modern processor (Intel or Apple Silicon)
+
+## 🚀 Quick Start
+
+### 1. Install Ollama
+
+**macOS (Homebrew):**
 
 ```bash
-# Install with Metal backend for Apple Silicon (from the gpt-oss root directory)
-GPTOSS_BUILD_METAL=1 pip install -e ".[metal]"
-
-# Install additional dependencies for the code helper
-pip install fastapi uvicorn jinja2 python-multipart
+brew install ollama
+brew services start ollama
 ```
 
-### 2. Download the Model
+**macOS/Linux (Direct):**
 
 ```bash
-# Download gpt-oss-20b model weights
-hf download openai/gpt-oss-20b --include "metal/*" --local-dir gpt-oss-20b/metal/
+curl -fsSL https://ollama.ai/install.sh | sh
 ```
 
-### 3. Run the Application
+**Windows:**
+Download from [ollama.ai](https://ollama.ai/download)
+
+### 2. Download an AI Model
+
+Start with TinyLlama (lightweight, fast):
 
 ```bash
-# Start the local server
-cd code_helper
-python app.py --model-path ../gpt-oss-20b/metal/model.bin
+ollama pull tinyllama
 ```
 
-### 4. Open in Browser
+**Other Popular Models:**
 
-Navigate to `http://localhost:8000` to start using the Interactive Code Helper.
+```bash
+# Lightweight options (good for 8GB RAM)
+ollama pull tinyllama          # 637MB - Very fast
+ollama pull phi3:mini          # 2.2GB - More capable
+ollama pull deepseek-coder:1b  # 1GB - Code-focused
+
+# More powerful options (16GB+ RAM recommended)
+ollama pull codellama:7b       # 4GB - Excellent for code
+ollama pull llama3:8b          # 4.7GB - General purpose
+ollama pull deepseek-coder:6.7b # 3.8GB - Advanced coding
+```
+
+### 3. Install Python Dependencies
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd interactive-code-helper
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 4. Run the Application
+
+```bash
+# Start the server (uses tinyllama by default)
+python ollama_app.py
+
+# Or specify a different model
+python ollama_app.py --model codellama:7b
+```
+
+### 5. Open in Browser
+
+Navigate to `http://127.0.0.1:8001` to start using the Interactive Code Helper.
+
+## 📊 Health Check
+
+Visit `http://127.0.0.1:8001/health` to verify everything is working. You should see:
+
+```json
+{
+  "status": "healthy",
+  "analyzer_ready": true,
+  "model_name": "tinyllama:latest",
+  "mode": "ollama"
+}
+```
+
+## 🎯 How to Use
+
+1. **Select Programming Language**: Choose from Python, JavaScript, Java, C++, and more
+2. **Choose Analysis Type**:
+   - **Explanation**: Get detailed code explanations
+   - **Improvement**: Receive optimization suggestions
+   - **Bug Detection**: Find and fix potential issues
+3. **Set Your Level**: Beginner, Intermediate, or Advanced
+4. **Paste Your Code**: Add your code in the text area
+5. **Get AI Analysis**: Click analyze for instant feedback
+
+## 🔧 Troubleshooting
+
+**Ollama not found:**
+
+```bash
+# Check if Ollama is running
+ollama list
+
+# Start Ollama service (macOS)
+brew services start ollama
+
+# Or run manually
+ollama serve
+```
+
+**Model not available:**
+
+```bash
+# List downloaded models
+ollama list
+
+# Pull the default model
+ollama pull tinyllama
+```
+
+**Port already in use:**
+
+```bash
+# Use a different port
+python ollama_app.py --port 8002
+```
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- [Ollama](https://ollama.ai) for making local AI accessible
+- [TinyLlama](https://github.com/jzhang38/TinyLlama) for the efficient language model
+- [FastAPI](https://fastapi.tiangolo.com/) for the web framework

@@ -80,29 +80,10 @@ console.log("Sorted array:", bubbleSort([...numbers]));`
 // DOM elements
 let codeForm, codeTextarea, languageSelect, analysisTypeSelect, analyzeBtn, loadingModal;
 
-// Function to aggressively hide loading modal
 function hideLoadingModal() {
-    console.log('Hiding loading modal...');
+    console.log('Hiding loading modal after receiving server response...');
 
-    // Find modal element - try multiple approaches
-    let modalElement = null;
-
-    // Try to get the actual DOM element from Bootstrap modal
-    if (loadingModal && loadingModal._element) {
-        modalElement = loadingModal._element;
-    } else {
-        modalElement = document.getElementById('loadingModal');
-    }
-
-    // Force hide modal using multiple methods
-    if (modalElement && modalElement.style) {
-        modalElement.style.display = 'none';
-        modalElement.style.visibility = 'hidden';
-        modalElement.classList.remove('show', 'fade');
-        modalElement.setAttribute('aria-hidden', 'true');
-    }
-
-    // Try Bootstrap modal hide method
+    // Hide the Bootstrap modal
     if (loadingModal && typeof loadingModal.hide === 'function') {
         try {
             loadingModal.hide();
@@ -111,22 +92,25 @@ function hideLoadingModal() {
         }
     }
 
-    // Remove all modal backdrops
+    // Also manually hide modal element
+    const modalElement = document.getElementById('loadingModal');
+    if (modalElement) {
+        modalElement.style.display = 'none';
+        modalElement.classList.remove('show');
+        modalElement.setAttribute('aria-hidden', 'true');
+    }
+
+    // Remove any modal backdrops
     document.querySelectorAll('.modal-backdrop').forEach(el => {
-        try {
-            el.remove();
-        } catch (e) {
-            console.log('Error removing backdrop:', e);
-        }
+        el.remove();
     });
 
-    // Reset body
+    // Reset body state
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
-    document.body.style.marginRight = '';
 
-    console.log('Loading modal hidden');
+    console.log('Loading modal hidden successfully');
 }
 
 // Initialize when DOM is loaded
@@ -183,100 +167,67 @@ function setupFormValidation() {
 }
 
 function handleFormSubmit(event) {
-    event.preventDefault();
+    event.preventDefault(); // Prevent normal form submission
 
     if (!validateForm()) {
         return;
     }
 
-    // Show loading modal
+    console.log('Starting AJAX form submission...');
+
+    // Show loading modal - will stay visible until we get response
     showLoading();
 
-    // Submit form
+    // Submit form via AJAX
     const formData = new FormData(codeForm);
+
+    console.log('Sending request to /analyze...');
 
     fetch('/analyze', {
         method: 'POST',
         body: formData
     })
     .then(response => {
+        console.log('Received response from /analyze:', response.status);
+
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
         return response.text();
     })
     .then(html => {
-        console.log('Analysis complete, received HTML response');
+        console.log('Analysis complete! Received HTML response');
         console.log('Response length:', html.length);
-        console.log('Response preview:', html.substring(0, 200));
 
-        // Clear timer first
-        if (loadingTimer) {
-            clearTimeout(loadingTimer);
-            loadingTimer = null;
-        }
-
-        // Hide loading modal immediately
+        // NOW we can hide the loading modal since we have the response
         hideLoadingModal();
 
-        // Small delay to ensure modal is fully hidden
-        setTimeout(() => {
-            // Replace the page content with the response
-            try {
-                // Parse the HTML response to extract just the body content
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const newBody = doc.body;
+        // Replace the entire page with the new content
+        document.open();
+        document.write(html);
+        document.close();
 
-                if (newBody) {
-                    // Replace body content
-                    document.body.innerHTML = newBody.innerHTML;
-                    console.log('Page content replaced successfully');
-                } else {
-                    console.error('No body found in response HTML');
-                    throw new Error('Invalid HTML response');
-                }
-            } catch (error) {
-                console.error('Error replacing page content:', error);
-                showError('Failed to display analysis results. Please try again.');
-                return;
+        console.log('Page content replaced with analysis results');
+
+        // IMPORTANT: Reinitialize event listeners after page content replacement
+        setTimeout(() => {
+            console.log('Reinitializing event listeners after page replacement...');
+            initializeElements();
+            setupEventListeners();
+            setupFormValidation();
+
+            // Trigger syntax highlighting if available
+            if (typeof Prism !== 'undefined') {
+                Prism.highlightAll();
             }
 
-            // Clean up any modal remnants after page replacement
-            setTimeout(() => {
-                const allBackdrops = document.querySelectorAll('.modal-backdrop');
-                allBackdrops.forEach(backdrop => backdrop.remove());
-                document.body.classList.remove('modal-open');
-                document.body.style.overflow = '';
-                document.body.style.paddingRight = '';
-                document.body.style.marginRight = '';
-
-                // Reinitialize after content replacement
-                initializeElements();
-                setupEventListeners();
-                setupFormValidation();
-
-                // Trigger syntax highlighting
-                if (typeof Prism !== 'undefined') {
-                    Prism.highlightAll();
-                }
-
-                // Add fade-in animation to results
-                const resultCard = document.querySelector('.card .bg-success');
-                if (resultCard) {
-                    resultCard.closest('.card').classList.add('fade-in');
-                }
-
-                console.log('Page reinitialized successfully');
-            }, 100);
-        }, 100); // End of setTimeout for modal hiding delay
+            console.log('Event listeners reinitialized - clear button should work now');
+        }, 100);
     })
     .catch(error => {
-        console.error('Error:', error);
+        console.error('Error during analysis:', error);
+        hideLoadingModal();
         showError('Failed to analyze code. Please try again.');
-    })
-    .finally(() => {
-        hideLoading();
     });
 }
 
@@ -354,30 +305,95 @@ function setFieldError(field, message) {
 }
 
 function clearCode() {
+    console.log('Clearing code and resetting session...');
+
+    // 1. Clear the textarea
     if (codeTextarea) {
-        // Clear the textarea
         codeTextarea.value = '';
-
-        // Clear any validation states
-        codeTextarea.classList.remove('is-invalid', 'is-valid');
-        const feedback = codeTextarea.parentNode.querySelector('.invalid-feedback');
-        if (feedback) {
-            feedback.remove();
-        }
-
-        // Focus back to textarea for immediate typing
-        codeTextarea.focus();
-
-        // Trigger validation to update form state
-        validateForm();
-
-        console.log('Code textarea cleared');
     }
+
+    // 2. Clear specific question field
+    const specificQuestionField = document.getElementById('specific_question');
+    if (specificQuestionField) {
+        specificQuestionField.value = '';
+    }
+
+    // 3. Reset form to default values
+    if (languageSelect) {
+        languageSelect.value = 'python'; // Reset to default
+    }
+    if (analysisTypeSelect) {
+        analysisTypeSelect.value = 'explanation'; // Reset to default
+    }
+    const userLevelSelect = document.getElementById('user_level');
+    if (userLevelSelect) {
+        userLevelSelect.value = 'beginner'; // Reset to default
+    }
+
+    // 4. Clear all validation states from all form fields
+    clearAllValidationStates();
+
+    // 5. Hide any loading modals that might be stuck
+    forceHideAllModals();
+
+    // 6. Clear any error alerts
+    clearErrorAlerts();
+
+    // 7. Clear any previous results by redirecting to clean page
+    // This ensures no leftover session state and is the most reliable method
+    console.log('Clearing session and refreshing page...');
+
+    // Optional: Call server to log the clear action
+    fetch('/clear', { method: 'POST' }).catch(e => console.log('Clear endpoint call failed:', e));
+
+    // Redirect to clean page (primary method)
+    window.location.href = '/';
 }
 
-let loadingTimer = null;
+function clearAllValidationStates() {
+    // Clear validation from all form fields
+    const allFormFields = document.querySelectorAll('.form-control, .form-select');
+    allFormFields.forEach(field => {
+        field.classList.remove('is-invalid', 'is-valid');
+    });
+
+    // Remove all validation feedback messages
+    const allFeedback = document.querySelectorAll('.invalid-feedback, .valid-feedback');
+    allFeedback.forEach(feedback => feedback.remove());
+}
+
+function forceHideAllModals() {
+    // Hide loading modal if it exists
+    const loadingModalElement = document.getElementById('loadingModal');
+    if (loadingModalElement) {
+        loadingModalElement.style.display = 'none';
+        loadingModalElement.classList.remove('show');
+        loadingModalElement.setAttribute('aria-hidden', 'true');
+    }
+
+    // Remove any modal backdrops
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.remove();
+    });
+
+    // Reset body state
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+    document.body.style.marginRight = '';
+}
+
+function clearErrorAlerts() {
+    // Remove any error alerts
+    const alerts = document.querySelectorAll('.alert-danger, .alert-warning');
+    alerts.forEach(alert => alert.remove());
+}
+
+// Timer removed - spinner now waits for actual server response
 
 function showLoading() {
+    console.log('Showing loading modal - will stay visible until /analyze responds...');
+
     if (loadingModal) {
         loadingModal.show();
     }
@@ -387,87 +403,15 @@ function showLoading() {
         analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
     }
 
-    // Set 3-second timer as backup
-    loadingTimer = setTimeout(() => {
-        console.log('3-second timer: Force hiding loading modal');
-        forceHideLoading();
-    }, 3000);
-
-    // Also start checking for results
-    startResultsDetection();
+    console.log('Loading modal shown - waiting for server response from /analyze endpoint');
 }
 
 function hideLoading() {
-    // Clear the timer if it exists
-    if (loadingTimer) {
-        clearTimeout(loadingTimer);
-        loadingTimer = null;
-    }
-
-    forceHideLoading();
+    console.log('hideLoading called - delegating to hideLoadingModal');
+    hideLoadingModal();
 }
 
-function forceHideLoading() {
-    console.log('Force hiding loading modal');
-
-    // Find loading modal (might be different after page replacement)
-    const modal = loadingModal || document.getElementById('loadingModal');
-    if (modal) {
-        // Try Bootstrap modal hide method first
-        if (modal.hide && typeof modal.hide === 'function') {
-            modal.hide();
-        } else {
-            // Fallback to manual hiding
-            modal.style.display = 'none';
-            modal.classList.remove('show');
-        }
-
-        // Remove any Bootstrap modal backdrop
-        const backdrop = document.querySelector('.modal-backdrop');
-        if (backdrop) {
-            backdrop.remove();
-        }
-
-        // Reset body classes that Bootstrap modal adds
-        document.body.classList.remove('modal-open');
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
-    }
-
-    // Reset button state
-    const btn = analyzeBtn || document.querySelector('button[type="submit"]');
-    if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-magic"></i> Analyze Code';
-    }
-}
-
-function startResultsDetection() {
-    let checkCount = 0;
-    const maxChecks = 30; // Check for 3 seconds (100ms intervals)
-
-    const checkForResults = () => {
-        checkCount++;
-
-        // Look for analysis results on the page
-        const resultsCard = document.querySelector('.card .bg-success');
-        const analysisContent = document.querySelector('.card-body p, .card-body div');
-
-        if (resultsCard || (analysisContent && analysisContent.textContent.includes('What this code actually does'))) {
-            console.log('Results detected! Hiding loading modal');
-            forceHideLoading();
-            return;
-        }
-
-        // Continue checking if we haven't reached max checks
-        if (checkCount < maxChecks) {
-            setTimeout(checkForResults, 100);
-        }
-    };
-
-    // Start checking after a brief delay
-    setTimeout(checkForResults, 200);
-}
+// Results detection function removed - spinner now only hides on server response
 
 function showError(message) {
     // Create error alert
