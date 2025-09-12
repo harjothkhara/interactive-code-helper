@@ -2,7 +2,7 @@
 
 An AI-powered code learning assistant that helps beginners learn programming through code explanation, improvement suggestions, and interactive guidance. Now powered by **TinyLlama** via **Ollama** for fast, local AI inference.
 
-![Interactive Code Helper Screenshot](images/screenshot.png)
+![Interactive Code Helper](images/interactive_code_helper.png)
 
 ## ✨ Features
 
