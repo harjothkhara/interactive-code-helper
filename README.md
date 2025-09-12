@@ -4,6 +4,12 @@ An AI-powered code learning assistant that helps beginners learn programming thr
 
 ![Interactive Code Helper](images/interactive_code_helper.png)
 
+## 🌐 Try the Demo
+
+**[🚀 Live Demo on Vercel](https://interactive-code-helper-demo-l50r8g1z3-harjoth-kharas-projects.vercel.app/)**
+
+Experience the Interactive Code Helper interface with demo responses. For full AI-powered analysis with TinyLlama, follow the setup instructions below to run locally.
+
 ## ✨ Features
 
 - **🔍 Code Explanation**: Get detailed, line-by-line explanations of your code
