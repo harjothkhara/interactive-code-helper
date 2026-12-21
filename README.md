@@ -93,7 +93,6 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
-pip install requests  # needed by ollama_app.py, not listed in requirements.txt
 ```
 
 ### 4. Run the Application

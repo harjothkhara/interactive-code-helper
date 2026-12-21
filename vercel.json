@@ -21,11 +21,9 @@
   ],
   "functions": {
     "api/demo.py": {
-      "runtime": "@vercel/python@4.3.0",
       "maxDuration": 10
     },
     "api/health.py": {
-      "runtime": "@vercel/python@4.3.0",
       "maxDuration": 5
     }
   }

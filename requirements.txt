@@ -11,5 +11,8 @@ black>=24.0.0
 # For async operations
 aiofiles>=24.1.0
 
+# For the Ollama backend (ollama_app.py / ollama_code_analyzer.py)
+requests>=2.31.0
+
 # For the gpt-oss integration (install separately with Metal backend)
 # gpt-oss[metal] - install with: GPTOSS_BUILD_METAL=1 pip install -e ".[metal]"

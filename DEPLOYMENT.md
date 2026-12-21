@@ -43,7 +43,6 @@ The Interactive Code Helper is now powered by **TinyLlama** via **Ollama** for f
    python -m venv venv
    source venv/bin/activate  # On Windows: venv\Scripts\activate
    pip install -r requirements.txt
-   pip install requests  # needed by ollama_app.py, not listed in requirements.txt
    ```
 
 4. **Start the application**:
