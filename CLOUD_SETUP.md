@@ -1,6 +1,6 @@
 # ☁️ Cloud Setup Guide - Test Real AI Without Local Storage
 
-This guide helps you test the **real GPT-OSS AI model** without downloading anything to your laptop.
+This guide helps you test the **real Qwen2.5-Coder AI model** without downloading anything to your laptop.
 
 ## 🎯 **What This Achieves**
 
@@ -8,7 +8,7 @@ This guide helps you test the **real GPT-OSS AI model** without downloading anyt
 - ✅ **Zero local storage** (everything runs in cloud)
 - ✅ **Free to test** (using Google Colab)
 - ✅ **Same interface** as local version
-- ✅ **Actual GPT-OSS model** running
+- ✅ **Actual Qwen2.5-Coder model** running
 
 ## 🚀 **Quick Setup (5 minutes)**
 
@@ -22,8 +22,8 @@ This guide helps you test the **real GPT-OSS AI model** without downloading anyt
    - Runtime → Change runtime type → Hardware accelerator → GPU
 
 4. **Run all cells**: This will:
-   - Install GPT-OSS
-   - Download the 7B model (~4GB in cloud)
+   - Install the dependencies for Qwen2.5-Coder
+   - Download the 7B model (~14GB in cloud; the notebook also has a commented-out 1.5B option, ~6GB)
    - Start an API server
    - Create a public URL via ngrok
 
@@ -130,7 +130,7 @@ Once connected, you'll notice:
 
 ### **Performance Issues**
 - **Slow responses**: Normal for free GPU tier
-- **Memory errors**: Use smaller model (1B instead of 7B)
+- **Memory errors**: Use smaller model (1.5B instead of 7B)
 - **Rate limits**: Wait between requests
 
 ## 💡 **Tips for Best Experience**
