@@ -75,17 +75,6 @@ To use a different model:
 python ollama_app.py --model codellama:7b
 ```
 
-2. **Download the model**:
-
-   ```bash
-   hf download openai/gpt-oss-20b --include "metal/*" --local-dir ../gpt-oss-20b/metal/
-   ```
-
-3. **Run the application**:
-   ```bash
-   python app.py --model-path ../gpt-oss-20b/metal/model.bin
-   ```
-
 ### Configuration Options
 
 The application supports several command-line options:
