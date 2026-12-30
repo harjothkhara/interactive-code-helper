@@ -130,7 +130,7 @@ HTTPError: 403 Client Error: Forbidden
 
 ### 5. Port Issues
 
-#### Problem: "Port 8000 already in use"
+#### Problem: "Port 8001 already in use"
 
 ```
 OSError: [Errno 48] Address already in use
@@ -141,12 +141,12 @@ OSError: [Errno 48] Address already in use
 1. **Find and kill the process**:
 
    ```bash
-   lsof -ti:8000 | xargs kill -9
+   lsof -ti:8001 | xargs kill -9
    ```
 
 2. **Use a different port**:
    ```bash
-   python app.py --port 8001
+   python ollama_app.py --port 8002
    ```
 
 ### 6. Browser Issues
@@ -158,7 +158,7 @@ OSError: [Errno 48] Address already in use
 1. **Check if server is running**:
 
    ```bash
-   curl http://localhost:8000/health
+   curl http://localhost:8001/health
    ```
 
 2. **Try different browser** or **incognito mode**
