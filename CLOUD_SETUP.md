@@ -34,10 +34,11 @@ This guide helps you test the **real Qwen2.5-Coder AI model** without downloadin
 
 ### **Step 2: Connect Local App**
 
-1. **Install aiohttp** (for remote API calls):
+1. **Install dependencies** (`aiohttp` is needed for remote API calls and is not in `requirements.txt`):
    ```bash
+   python3 -m venv venv
    source venv/bin/activate
-   pip install aiohttp
+   pip install -r requirements.txt aiohttp
    ```
 
 2. **Run the remote app**:
